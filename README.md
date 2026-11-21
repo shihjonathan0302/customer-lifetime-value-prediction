@@ -21,16 +21,19 @@ An online retailer wants to identify high-value customers early so it can target
 | 1 | Explore data: missing values, target distribution, correlations, categorical group means | Done |
 | 2 | Separate features/target; stratified 70/30 train-test split on binned target (seed 617) | Done |
 | 3 | Preprocessing: median imputation (fit on train) + missing-value indicators; `Unknown` level for missing `device_type`; one-hot encoding with `drop_first=True`, test/scoring columns aligned to train | Done |
-| 4 | Linear regression baseline | Done |
-| 5 | Decision tree tuned with grid search + 5-fold CV | Next |
-| 6 | Random forest and gradient boosting, tuned with 5-fold CV | Planned |
-| 7 | Refit best model on all training data; predict scoring data; submit to Kaggle | Planned |
+| 4 | Linear regression baseline (original features) | Done |
+| 5 | Feature engineering: `hist_spend` = `purchase_frequency` x `average_order_value` (approximate past-year spend) | Done |
+| 6 | Decision tree tuned with grid search + 5-fold CV | Done |
+| 7 | Random forest: default, then tuned with grid search + 5-fold CV | Done |
+| 8 | Gradient boosting: default, then tuned with grid search + 5-fold CV | In progress |
+| 9 | Refit best model on all training data; predict scoring data; submit to Kaggle | Planned |
 
 ## Key Findings from EDA
 
 - `future_spend` is strongly right-skewed: median ~544 vs. mean ~1,109, max ~20,000.
 - Strongest numeric predictors: `purchase_frequency` (r = 0.60), `income` (0.40), `average_order_value` (0.34); `recency_days` is negatively related (-0.28).
 - `membership_program` separates spending sharply: Basic ~285, Silver ~611, Gold ~1,177, Platinum ~3,126 average.
+- Engineered feature `hist_spend` correlates with `future_spend` at r = 0.72, higher than any original feature, and became the most important variable in every tree-based model.
 - Missingness is informative: customers with missing `income` spend more on average (~1,404 vs. ~1,052), while those with missing `return_rate` spend less (~552 vs. ~1,191). Indicator columns preserve this signal.
 
 ## Results
@@ -38,7 +41,12 @@ An online retailer wants to identify high-value customers early so it can target
 | Model | CV RMSE | Test RMSE | Notes |
 |---|---|---|---|
 | Predict train mean | - | 1,716 | Reference point |
-| Linear regression | 1,185 | 1,195 | Test R² = 0.515; underfits; produces negative predictions |
+| Linear regression | - | 1,195 | Test R² = 0.515; underfits; produces negative predictions |
+| Decision tree, default | - | 1,012 | Train RMSE = 0; severe overfitting |
+| Decision tree, tuned (max_depth 12, min_samples_leaf 30) | 835 | 841 | Large gain from limiting tree size |
+| Random forest, default (200 trees) | 693 (OOB) | 707 | Averaging deep trees controls overfitting |
+| Random forest, tuned (max_features 15, min_samples_leaf 1) | 691 | 706 | Tuning gave little gain; default already near optimal |
+| Gradient boosting, default (100 trees) | - | 706 | Tuning in progress |
 
 ## Repository Structure
 
