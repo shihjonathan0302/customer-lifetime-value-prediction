@@ -25,8 +25,8 @@ An online retailer wants to identify high-value customers early so it can target
 | 5 | Feature engineering: `hist_spend` = `purchase_frequency` x `average_order_value` (approximate past-year spend) | Done |
 | 6 | Decision tree tuned with grid search + 5-fold CV | Done |
 | 7 | Random forest: default, then tuned with grid search + 5-fold CV | Done |
-| 8 | Gradient boosting: default, then tuned with grid search + 5-fold CV | In progress |
-| 9 | Refit best model on all training data; predict scoring data; submit to Kaggle | Planned |
+| 8 | Gradient boosting: default, then two rounds of grid search + 5-fold CV | Done |
+| 9 | Final models refit on all 40,000 rows; predictions submitted to Kaggle | Done |
 
 ## Key Findings from EDA
 
@@ -46,7 +46,19 @@ An online retailer wants to identify high-value customers early so it can target
 | Decision tree, tuned (max_depth 12, min_samples_leaf 30) | 835 | 841 | Large gain from limiting tree size |
 | Random forest, default (200 trees) | 693 (OOB) | 707 | Averaging deep trees controls overfitting |
 | Random forest, tuned (max_features 15, min_samples_leaf 1) | 691 | 706 | Tuning gave little gain; default already near optimal |
-| Gradient boosting, default (100 trees) | - | 706 | Tuning in progress |
+| Gradient boosting, default (100 trees) | - | 706 | Similar to random forest before tuning |
+| Gradient boosting, round 1 (lr 0.05, depth 5, 500 trees, subsample 0.8) | 579 | 585 | Best values sat at the edge of the grid |
+| **Gradient boosting, round 2 (lr 0.05, depth 6, 800 trees, subsample 0.8)** | **573** | **568** | **Best validated model; 52% lower RMSE than linear baseline** |
+| Gradient boosting on spend ratio (`future_spend / hist_spend`), same settings | - | 550 | Predicts the growth multiple, then multiplies back by `hist_spend` |
+
+### What Did Not Help
+
+- **Voting (gradient boosting + random forest):** test RMSE rose from 568 to 572 (90/10 weights) and 612 (50/50). The random forest was clearly weaker and pulled the average down.
+- **Extra interaction features** (`hist_spend` x membership level, x satisfaction, / recency): no improvement over `hist_spend` alone for gradient boosting.
+
+### Public Leaderboard Noise
+
+Refitting the best model on all 40,000 rows produced predictions nearly identical to the 28,000-row model (correlation 0.991), yet its public leaderboard score was worse. Simulating on the hold-out test set showed that the same model's RMSE on random 3,000-customer subsets ranges from about 527 to 607, because a few very high spenders dominate squared error. Public leaderboard differences of this size are within sampling noise, so CV and test RMSE were used as the primary basis for model selection.
 
 ## Repository Structure
 
