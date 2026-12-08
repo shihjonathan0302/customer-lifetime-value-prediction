@@ -1,6 +1,13 @@
-# Course data and materials - not to be shared outside the course
+# Course data - provided for APAN 5200 only, not to be shared outside the course
 *.csv
+
+# PDFs are course materials, except my own report and slide
 *.pdf
+!PAC_Report.pdf
+!PAC_Presentation_Slide.pdf
+
+# Working files for the presentation recording
+PAC_Presentation_Slide.pptx
 
 # System / editor files
 .DS_Store
