@@ -39,8 +39,6 @@ Best model: `GradientBoostingRegressor(n_estimators=800, learning_rate=0.05, max
 |---|---|
 | `PAC_Best_Submission.ipynb` | Full workflow for the best model, from loading the data to the submission file |
 | `PAC_Other_Models.ipynb` | The other models and experiments |
-| `PAC_Report.pdf` | Written report |
-| `PAC_Presentation_Slide.pdf` | One-slide summary |
 
 ## How to run
 
